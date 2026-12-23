@@ -1,0 +1,10 @@
+{
+  "name": "Pokédex Tracker",
+  "short_name": "Pokédex",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#17181c",
+  "theme_color": "#17181c",
+  "icons": [{"src": "/sprites/black-white/25.png", "sizes": "96x96", "type": "image/png"}]
+}
