@@ -28,14 +28,18 @@ function storage(key, value) {
 var writeInFlight = false,
   saveQueued = false,
   revision = 0,
-  latestRead = 0;
+  latestRead = 0,
+  saveTimer = null;
 
 function saveProgress() {
   revision++;
   saveQueued = true;
   storage(progressKey, JSON.stringify(caught));
   storage("pokedex-dirty", "1");
-  flushProgress();
+  document.getElementById("sync").textContent = "Saving...";
+  // Wait for a pause in tapping before contacting the PC.
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flushProgress, 600);
 }
 // iOS 9 lacks fetch. A null body means read, otherwise write the snapshot.
 
@@ -105,7 +109,7 @@ function flushProgress() {
 }
 
 function refreshProgress() {
-  if (writeInFlight) return;
+  if (writeInFlight || saveQueued) return;
   var initialRevision = revision,
     request = ++latestRead;
   function isCurrentRead() {

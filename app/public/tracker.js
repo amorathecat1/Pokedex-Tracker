@@ -126,52 +126,61 @@ updateSprites();
 if (legacyTracker) enableFastTaps();
 
 function enableFastTaps() {
-  var maxMovement = 10; // CSS pixels
-  var maxDurationMs = 600;
-  // Leave scrolling and multi-touch gestures to Safari.
-  var tap = null;
+  var maxMovement = 20; // CSS pixels
+  var maxDurationMs = 1500;
+  // One entry per finger, so overlapping taps do not cancel each other.
+  var taps = {};
+
   grid.addEventListener("touchstart", function (e) {
-    tap = null;
-    if (e.touches.length !== 1) return;
-    var card = e.target,
-      t = e.touches[0];
-    while (card && card !== grid && card.tagName !== "BUTTON") card = card.parentNode;
-    if (card && card !== grid)
-      tap = {
-        button: card,
-        startX: t.clientX,
-        startY: t.clientY,
-        id: t.identifier,
-        time: Date.now()
-      };
+    // Forget any finger Safari never reported as lifted.
+    if (e.touches.length === e.changedTouches.length) taps = {};
+    Array.prototype.forEach.call(e.changedTouches, function (t) {
+      var card = t.target;
+      while (card && card !== grid && card.tagName !== "BUTTON") card = card.parentNode;
+      if (card && card !== grid)
+        taps[t.identifier] = {
+          button: card,
+          startX: t.clientX,
+          startY: t.clientY,
+          scroll: window.pageYOffset,
+          time: Date.now()
+        };
+    });
   });
-  function exceededTapThreshold(t) {
+  function moved(t, tap) {
     return (
-      t.identifier !== tap.id ||
       Math.abs(t.clientX - tap.startX) > maxMovement ||
-      Math.abs(t.clientY - tap.startY) > maxMovement
+      Math.abs(t.clientY - tap.startY) > maxMovement ||
+      Math.abs(window.pageYOffset - tap.scroll) > maxMovement
     );
   }
   grid.addEventListener("touchmove", function (e) {
-    if (tap && (e.touches.length !== 1 || exceededTapThreshold(e.touches[0]))) tap = null;
+    Array.prototype.forEach.call(e.changedTouches, function (t) {
+      var tap = taps[t.identifier];
+      if (tap && moved(t, tap)) delete taps[t.identifier];
+    });
   });
-  grid.addEventListener("touchcancel", function () {
-    tap = null;
+  grid.addEventListener("touchcancel", function (e) {
+    Array.prototype.forEach.call(e.changedTouches, function (t) {
+      delete taps[t.identifier];
+    });
   });
   grid.addEventListener(
     "touchend",
     function (e) {
-      if (!tap) return;
-      var card = tap.button,
-        valid =
-          !e.touches.length &&
-          !exceededTapThreshold(e.changedTouches[0]) &&
-          Date.now() - tap.time < maxDurationMs;
-      tap = null;
-      if (!valid || !e.cancelable) return;
+      var cards = [];
+      Array.prototype.forEach.call(e.changedTouches, function (t) {
+        var tap = taps[t.identifier];
+        delete taps[t.identifier];
+        if (tap && !moved(t, tap) && Date.now() - tap.time < maxDurationMs) cards.push(tap.button);
+      });
+      if (!cards.length || !e.cancelable) return;
       // Suppress the delayed click before triggering our own, or the card toggles twice.
       e.preventDefault();
-      if (e.defaultPrevented) card.click();
+      if (e.defaultPrevented)
+        cards.forEach(function (card) {
+          card.click();
+        });
     },
     false
   );

@@ -500,3 +500,15 @@ select {
   /* Keep composited image filters beneath the sticky controls while scrolling. */
   -webkit-transform: translateZ(0);
 }
+
+/* Image filters and animations are slow on old iPads. Faded still means missing. */
+.legacy .card img,
+.legacy .card.caught img {
+  -webkit-filter: none;
+  filter: none;
+  -webkit-transition: none;
+  transition: none;
+}
+.legacy #fill {
+  transition: none;
+}
