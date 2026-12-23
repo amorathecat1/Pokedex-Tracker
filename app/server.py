@@ -6,41 +6,42 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-root = Path(__file__).resolve().parent
-save = Path(os.getenv("SAVE_DIR", "/data")) / "progress.json"
-lock = threading.Lock()
+APP_DIR = Path(__file__).resolve().parent
+SAVE_PATH = Path(os.getenv("SAVE_DIR", "/data")) / "progress.json"
+SAVE_LOCK = threading.Lock()
+VALID_IDS = {str(number) for number in range(1, 650)}
+MAX_SAVE_BYTES = 16 * 1024
 
 
-def validate(raw):
+def parse_progress(raw):
+    """Accept only National Dex numbers mapped to the integer 1."""
     data = json.loads(raw)
     if not isinstance(data, dict) or any(
-        k not in ids or type(v) is not int or v != 1 for k, v in data.items()
+        k not in VALID_IDS or type(v) is not int or v != 1 for k, v in data.items()
     ):
         raise ValueError("Invalid progress format")
     return data
 
 
-ids = {str(i) for i in range(1, 650)}
-
-
-def write(raw):
-    temp = save.with_suffix(".tmp")
+def write_progress(raw):
+    """Replace the save atomically after the full snapshot is written."""
+    temp = SAVE_PATH.with_suffix(".tmp")
     temp.write_bytes(raw)
-    temp.replace(save)
+    temp.replace(SAVE_PATH)
 
 
-def sprite_index():
+def build_sprite_index():
     """Index local images once on startup so text-only clients avoid failed requests."""
     packs = {}
-    for image in (root / "public" / "sprites").glob("*/*.png"):
-        if image.stem in ids:
+    for image in (APP_DIR / "public" / "sprites").glob("*/*.png"):
+        if image.stem in VALID_IDS:
             packs.setdefault(image.parent.name, []).append(int(image.stem))
     return ("window.spriteIndex = " + json.dumps(packs) + ";").encode()
 
 
 class Tracker(SimpleHTTPRequestHandler):
     def __init__(self, *args):
-        super().__init__(*args, directory=str(root / "public"))
+        super().__init__(*args, directory=str(APP_DIR / "public"))
 
     def list_directory(self, path):
         self.send_error(404)
@@ -54,14 +55,15 @@ class Tracker(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if urlsplit(self.path).path == "/sprite-index.js":
+        path = urlsplit(self.path).path
+        if path == "/sprite-index.js":
             return self.reply(self.server.sprites, "application/javascript")
-        if urlsplit(self.path).path != "/api/caught":
+        if path != "/api/caught":
             return super().do_GET()
         try:
-            with lock:
-                raw = save.read_bytes()
-                validate(raw)
+            with SAVE_LOCK:
+                raw = SAVE_PATH.read_bytes()
+                parse_progress(raw)
             self.reply(raw)
         except (OSError, ValueError):
             self.send_error(500)
@@ -73,26 +75,30 @@ class Tracker(SimpleHTTPRequestHandler):
             return self.send_error(415)
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 16384:
+            if not 0 < size <= MAX_SAVE_BYTES:
                 return self.send_error(400)
-            data = validate(self.rfile.read(size))
+            data = parse_progress(self.rfile.read(size))
         except (ValueError, RecursionError):
             return self.send_error(400)
         try:
-            with lock:
-                write(json.dumps(data, separators=(",", ":")).encode())
+            with SAVE_LOCK:
+                write_progress(json.dumps(data, separators=(",", ":")).encode())
             self.reply(b'{"ok":true}')
         except OSError:
             self.send_error(500)
 
 
-if __name__ == "__main__":
-    save.parent.mkdir(exist_ok=True, parents=True)
-    if not save.exists():
-        original = (root / "original.json").read_bytes()
-        validate(original)
-        write(original)
-    print("Caught:", len(validate(save.read_bytes())))
+def main():
+    SAVE_PATH.parent.mkdir(exist_ok=True, parents=True)
+    if not SAVE_PATH.exists():
+        original = (APP_DIR / "original.json").read_bytes()
+        parse_progress(original)
+        write_progress(original)
+    print("Caught:", len(parse_progress(SAVE_PATH.read_bytes())))
     server = ThreadingHTTPServer(("0.0.0.0", 8000), Tracker)
-    server.sprites = sprite_index()
+    server.sprites = build_sprite_index()
     server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

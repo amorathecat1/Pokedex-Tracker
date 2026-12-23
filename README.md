@@ -6,7 +6,29 @@ name or number, filter by **Need** or **Have**, and switch between light,
 dark and automatic themes. **Reset** clears only the selected generation.
 
 The tracker works without images. It includes a lightweight layout and
-direct touch handling for older browsers such as Safari on iOS 9.
+direct touch handling for older browsers. Feature checks select a layout
+with prefixed flexbox and explicit colors for Safari on iOS 8.4.1. Use
+the Theme menu to choose Dark on older devices without system dark mode.
+The fallback has been tested in simulation and awaits device confirmation.
+
+## Updating an existing installation
+
+Wait for sync, close tracker tabs and stop the server. Back up
+`data/progress.json`. Update the complete `app/public` code and Python
+files together. Keep your local sprites, save folder and Compose settings.
+Restart the server, then reload Safari or reopen the Home Screen app.
+
+## Source layout
+
+- `app/public/index.html` contains the controls and early theme detection.
+- `tracker.css` defines the layout, themes and older WebKit fallbacks.
+- `catalog.js` lists species, generation ranges and sprite options.
+- `progress.js` handles browser storage, queued saves and server refreshes.
+- `tracker.js` renders the checklist and handles taps, search and filters.
+- `app/server.py` serves the files, indexes sprites and saves progress.
+- `app/import_sprites.py` imports optional local artwork.
+
+Keep the browser scripts compatible with ES5. They run directly without a build step.
 
 ## Start on Windows
 

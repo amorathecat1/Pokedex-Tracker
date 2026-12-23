@@ -1,0 +1,502 @@
+:root {
+  --bg: #f4f1ea;
+  --card: #fff;
+  --ink: #1d1d1f;
+  --mute: #6b6b70;
+  --line: #d9d5ca;
+  --red: #d93a3a;
+  --green: #1f9d55;
+  --greenbg: #dff3e6;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17181c;
+    --card: #23252b;
+    --ink: #f2f2f4;
+    --mute: #9a9aa3;
+    --line: #3a3d45;
+    --red: #ef5a5a;
+    --green: #4cc27f;
+    --greenbg: #1d3a2a;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17181c;
+  --card: #23252b;
+  --ink: #f2f2f4;
+  --mute: #9a9aa3;
+  --line: #3a3d45;
+  --red: #ef5a5a;
+  --green: #4cc27f;
+  --greenbg: #1d3a2a;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.3 -apple-system,
+    system-ui,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+
+/* Header and controls */
+header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--line);
+  z-index: 5;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 10;
+}
+h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  -webkit-align-items: baseline;
+  align-items: baseline;
+}
+#count {
+  font-size: 18px;
+  color: var(--green);
+  font-weight: 700;
+}
+.bar {
+  height: 8px;
+  background: var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+#sync {
+  font-size: 13px;
+  color: var(--mute);
+  margin: -4px 0 8px;
+}
+#fill {
+  height: 100%;
+  width: 0;
+  background: var(--green);
+  transition: width 0.2s;
+}
+.row {
+  display: -webkit-flex;
+  display: flex;
+  gap: 8px;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+}
+input[type="search"] {
+  -webkit-flex: 1 1 160px;
+  flex: 1 1 160px;
+  min-width: 0;
+  padding: 11px 12px;
+  font-size: 17px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+.seg button,
+#reset {
+  padding: 11px 14px;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+}
+.seg {
+  display: -webkit-flex;
+  display: flex;
+  gap: 6px;
+}
+.seg button.on {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+#reset {
+  color: var(--red);
+}
+main {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+  gap: 10px;
+  padding: 14px;
+}
+/* Checklist cards */
+.card {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: row;
+  flex-direction: row;
+  -webkit-align-items: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 88px;
+  padding: 10px 12px;
+  text-align: left;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.card img[hidden] {
+  display: none !important;
+}
+.card img {
+  width: 80px;
+  height: 80px;
+  image-rendering: pixelated;
+  -webkit-flex: none;
+  flex: none;
+  filter: grayscale(1);
+  opacity: 0.4;
+  transition:
+    filter 0.15s,
+    opacity 0.15s;
+}
+.card.caught img {
+  filter: none;
+  opacity: 1;
+}
+.card-label {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+select {
+  max-width: 100%;
+  padding: 11px 10px;
+  font-size: 16px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+}
+.card .dex-number {
+  font-size: 13px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.card .species-name {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+}
+.card.caught {
+  background: var(--greenbg);
+  border-color: var(--green);
+}
+.card.caught::after {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--green);
+}
+#empty {
+  padding: 30px;
+  text-align: center;
+  color: var(--mute);
+  display: none;
+}
+
+/* Older WebKit uses flexbox instead of CSS Grid. */
+.legacy header {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+}
+.legacy .row,
+.legacy .seg {
+  gap: 0;
+  margin: -3px;
+}
+.legacy .row > *,
+.legacy .seg button {
+  margin: 3px;
+}
+.legacy #grid {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-wrap: wrap;
+  flex-wrap: wrap;
+  padding: 9px;
+  gap: 0;
+}
+.legacy #grid .card {
+  margin: 5px;
+  width: calc(25% - 10px);
+  gap: 0;
+  -webkit-appearance: none;
+}
+.legacy .card img {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 9px;
+  -webkit-filter: grayscale(1);
+}
+.legacy .card.caught img {
+  -webkit-filter: none;
+}
+@media (max-width: 1010px) {
+  .legacy #grid .card {
+    width: calc(33.333% - 10px);
+  }
+}
+@media (max-width: 760px) {
+  .legacy #grid .card {
+    width: calc(50% - 10px);
+  }
+}
+@media (max-width: 510px) {
+  .legacy #grid .card {
+    width: calc(100% - 10px);
+  }
+}
+.legacy .card-label {
+  display: -webkit-inline-flex;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+/* Sync and appearance controls */
+#statusRow {
+  display: -webkit-flex;
+  display: flex;
+  -webkit-align-items: center;
+  align-items: center;
+  -webkit-justify-content: space-between;
+  justify-content: space-between;
+  margin: -4px 0 8px;
+}
+#statusRow #sync {
+  margin: 0 6px 0 0;
+}
+#statusRow label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+#appearance {
+  padding: 6px 8px;
+  min-height: 36px;
+  margin-left: 4px;
+}
+@media (max-width: 480px) {
+  #statusRow {
+    -webkit-flex-wrap: wrap;
+    flex-wrap: wrap;
+    margin-top: 0;
+  }
+}
+
+/* Custom menu arrows for legacy Safari */
+.legacy #appearance,
+.legacy #gen,
+.legacy #ver {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: var(--card);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+  border: 1px solid var(--line);
+  padding-right: 29px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-size: 5px 5px;
+  background-position:
+    calc(100% - 15px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+}
+
+#sync.offline {
+  color: var(--red);
+}
+
+/* iOS 8 ignores declarations using CSS variables, including entire border shorthands.
+   Keep this fallback scoped so modern browsers use the normal theme above. */
+.basic-colors body,
+.basic-colors header {
+  background: #f4f1ea;
+  color: #1d1d1f;
+}
+.basic-colors header {
+  border-bottom: 1px solid #d9d5ca;
+}
+.basic-colors #count,
+.basic-colors .card.caught::after {
+  color: #1f9d55;
+}
+.basic-colors .bar {
+  background: #d9d5ca;
+}
+.basic-colors #fill {
+  background: #1f9d55;
+}
+.basic-colors #sync,
+.basic-colors #empty,
+.basic-colors .dex-number {
+  color: #6b6b70;
+}
+.basic-colors input[type="search"],
+.basic-colors .seg button,
+.basic-colors #reset,
+.basic-colors select,
+.basic-colors #appearance,
+.basic-colors #gen,
+.basic-colors #ver {
+  background-color: #fff;
+  color: #1d1d1f;
+  border: 1px solid #d9d5ca;
+}
+.basic-colors select,
+.basic-colors #appearance,
+.basic-colors #gen,
+.basic-colors #ver {
+  -webkit-text-fill-color: #1d1d1f;
+}
+.basic-colors #reset,
+.basic-colors #sync.offline {
+  color: #d93a3a;
+}
+.basic-colors .seg button.on {
+  background: #1d1d1f;
+  color: #f4f1ea;
+  border-color: #1d1d1f;
+}
+.basic-colors .card {
+  background: #fff;
+  color: #1d1d1f;
+  border: 2px solid #d9d5ca;
+}
+.basic-colors .card.caught {
+  background: #dff3e6;
+  border-color: #1f9d55;
+}
+.basic-colors[data-theme="dark"] body,
+.basic-colors[data-theme="dark"] header {
+  background: #17181c;
+  color: #f2f2f4;
+}
+.basic-colors[data-theme="dark"] header {
+  border-bottom: 1px solid #3a3d45;
+}
+.basic-colors[data-theme="dark"] #count,
+.basic-colors[data-theme="dark"] .card.caught::after {
+  color: #4cc27f;
+}
+.basic-colors[data-theme="dark"] .bar {
+  background: #3a3d45;
+}
+.basic-colors[data-theme="dark"] #fill {
+  background: #4cc27f;
+}
+.basic-colors[data-theme="dark"] #sync,
+.basic-colors[data-theme="dark"] #empty,
+.basic-colors[data-theme="dark"] .dex-number {
+  color: #9a9aa3;
+}
+.basic-colors[data-theme="dark"] input[type="search"],
+.basic-colors[data-theme="dark"] .seg button,
+.basic-colors[data-theme="dark"] #reset,
+.basic-colors[data-theme="dark"] select,
+.basic-colors[data-theme="dark"] #appearance,
+.basic-colors[data-theme="dark"] #gen,
+.basic-colors[data-theme="dark"] #ver {
+  background-color: #23252b;
+  color: #f2f2f4;
+  border: 1px solid #3a3d45;
+}
+.basic-colors[data-theme="dark"] select,
+.basic-colors[data-theme="dark"] #appearance,
+.basic-colors[data-theme="dark"] #gen,
+.basic-colors[data-theme="dark"] #ver {
+  -webkit-text-fill-color: #f2f2f4;
+}
+.basic-colors[data-theme="dark"] #reset,
+.basic-colors[data-theme="dark"] #sync.offline {
+  color: #ef5a5a;
+}
+.basic-colors[data-theme="dark"] .seg button.on {
+  background: #f2f2f4;
+  color: #17181c;
+  border-color: #f2f2f4;
+}
+.basic-colors[data-theme="dark"] .card {
+  background: #23252b;
+  color: #f2f2f4;
+  border: 2px solid #3a3d45;
+}
+.basic-colors[data-theme="dark"] .card.caught {
+  background: #1d3a2a;
+  border-color: #4cc27f;
+}
+
+/* Older iPad buttons may ignore flex layout. Reserve a fixed column for the
+   sprite and let long species names wrap within the label, never below it. */
+.basic-colors #grid .card {
+  display: block;
+  padding: 8px 10px;
+  min-height: 96px;
+  font-size: 15px;
+}
+.basic-colors .card img {
+  width: 72px;
+  height: 72px;
+  margin-right: 8px;
+}
+.basic-colors .card-label {
+  display: inline-block;
+  width: calc(100% - 80px);
+  word-wrap: break-word;
+}
+.basic-colors img[hidden] + .card-label {
+  width: 100%;
+}
+.basic-colors .dex-number,
+.basic-colors .species-name {
+  display: block;
+}
+.basic-colors .card .species-name {
+  font-size: 15px;
+}
+.basic-colors header {
+  /* Keep composited image filters beneath the sticky controls while scrolling. */
+  -webkit-transform: translateZ(0);
+}

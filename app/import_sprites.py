@@ -3,6 +3,8 @@ import sys
 import tarfile
 from pathlib import Path, PurePosixPath
 
+MAX_IMAGE_BYTES = 256 * 1024
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 PACKS = {
     "red-blue", "yellow", "gold", "silver", "crystal", "ruby-sapphire",
     "emerald", "firered-leafgreen", "diamond-pearl", "platinum",
@@ -12,19 +14,20 @@ DESTINATION = Path(__file__).resolve().parent / "public" / "sprites"
 
 
 def import_pack(source):
+    """Import numbered front sprites only, without extracting archive paths."""
     count = 0
     with tarfile.open(source, "r|gz") as archive:
         for item in archive:
             path = PurePosixPath(item.name)
             # Never extract paths, links, back sprites or alternate frames.
-            if not item.isfile() or item.size > 262144 or path.parent.name not in PACKS:
+            if not item.isfile() or item.size > MAX_IMAGE_BYTES or path.parent.name not in PACKS:
                 continue
             if path.suffix != ".png" or not path.stem.isascii() or not path.stem.isdecimal():
                 continue
             if len(path.stem) > 3 or not 1 <= int(path.stem) <= 649:
                 continue
             data = archive.extractfile(item).read()
-            if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+            if not data.startswith(PNG_SIGNATURE):
                 continue
             folder = DESTINATION / path.parent.name
             folder.mkdir(exist_ok=True, parents=True)
