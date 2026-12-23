@@ -1,0 +1,10 @@
+/data/
+/imports/
+/app/public/sprites/
+/Screenshots/
+*.zip
+*.tar.gz
+*.env
+__pycache__/
+.DS_Store
+Thumbs.db
