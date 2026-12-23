@@ -53,3 +53,7 @@ The tracker code is licensed under [GPL-3.0-only](LICENSE). This unofficial
 fan project is unaffiliated with Nintendo, Game Freak and The Pokémon Company.
 Third-party names, trademarks and artwork belong to their respective owners.
 No game artwork is distributed with the code.
+
+## Revision history
+
+[Browse all 11 earlier source snapshots](https://github.com/amorathecat1/Pokedex-Tracker/tree/history) from the original Ruby tracker through the reviewed rapid-tap update. The current edition adds optional local sprite imports and text-only mode.
